@@ -23,8 +23,13 @@ if gr is None:
 else:
     with gr.Blocks(title="TapAid") as demo:
         gr.Markdown("TapAid is running: [caregiver app](/) · [monitoring board](/monitor) · [eval](/eval)")
-    demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
-    server_app = getattr(demo, "server_app", None) or demo.app
-    server_app.router.routes[0:0] = list(tapaid.router.routes)  # TapAid's pages win over Gradio's
+    os.environ["GRADIO_SSR_MODE"] = "false"  # Spaces turn on server-side rendering, which would hide TapAid's pages
+    try:
+        demo.launch(server_name="0.0.0.0", prevent_thread_lock=True, ssr_mode=False)
+    except TypeError:  # older Gradio without ssr_mode
+        demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
+    apps = {id(a): a for a in (getattr(demo, "server_app", None), getattr(demo, "app", None)) if a is not None}
+    for server_app in apps.values():
+        server_app.router.routes[0:0] = list(tapaid.router.routes)  # TapAid's pages win over Gradio's
     print("TapAid running inside Gradio", flush=True)
     demo.block_thread()
