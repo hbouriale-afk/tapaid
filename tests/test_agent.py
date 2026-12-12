@@ -35,3 +35,19 @@ def test_provider_is_none_without_keys(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     assert agent.provider() is None
+
+
+def test_gemini_switches_model_when_busy(monkeypatch):
+    import io, urllib.error
+    from app import agent
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(agent.time, "sleep", lambda s: None)
+    calls = []
+
+    def fake(model, body):
+        calls.append(model)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("u", 503, "busy", {}, io.BytesIO(b"overloaded"))
+        return {"candidates": [{"content": {"parts": [{"text": json.dumps({"label": "urgent"})}]}}]}
+    monkeypatch.setattr(agent, "_gemini_call", fake)
+    assert agent.ask_gemini("{}")["label"] == "urgent" and calls[1] != calls[0]

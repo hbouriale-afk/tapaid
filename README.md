@@ -91,7 +91,7 @@ SOS button GPIO 32 → GND, vibration motor via an NPN on GPIO 33.
 ## Run the unit tests and the eval
 
 ```bash
-python -m pytest -v                       # 34 server unit tests, no network, no API key
+python -m pytest -v                       # 35 server unit tests, no network, no API key
 cd mobile && npm test                     # 7 mobile app unit tests (Jest)
 GEMINI_API_KEY=... python -m evals.e1_real_fall      # eval E1, 5 runs (about 5 small model calls)
 ```

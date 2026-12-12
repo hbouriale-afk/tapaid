@@ -6,7 +6,7 @@
    (the caregiver screen; it also works on a phone browser. The iOS/Android app in `mobile/` runs in Expo Go, see README.)
    - **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk → open the downloaded file on an
      Android phone (allow "install unknown apps" when asked). It pairs with the bracelet over Bluetooth.
-4. **Pipeline:** not included in this submission. Unit tests (34 server + 7 mobile) run with `python -m pytest -v`
+4. **Pipeline:** not included in this submission. Unit tests (35 server + 7 mobile) run with `python -m pytest -v`
    and `cd mobile && npm test`; the README explains how. Render redeploys automatically on every push to `main`.
 5. **Eval result (E1, 5 runs):** https://hiba20004-tapaid.hf.space/eval → **X / 5 passed**, with all 5 runs in a table.
    Screenshot: docs/eval-e1.png

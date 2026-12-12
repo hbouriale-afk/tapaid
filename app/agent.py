@@ -14,7 +14,7 @@ from . import triage
 
 CLAUDE_MODEL = "claude-opus-5-5"
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
-GEMINI_FALLBACK_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash")
+GEMINI_FALLBACK_MODELS = ("gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.0-flash")
 
 
 def provider() -> str | None:
@@ -106,7 +106,7 @@ def _gemini_call(model: str, body: dict) -> dict:
         data=json.dumps(body).encode(), method="POST",
         headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()},
     )
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
 
 
@@ -121,17 +121,29 @@ def ask_gemini(context: str) -> dict:
         "contents": [{"role": "user", "parts": [{"text": context}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema},
     }
+    fast = {**body, "generationConfig": {**body["generationConfig"], "thinkingConfig": {"thinkingBudget": 0}}}
     last = None
-    for model in (GEMINI_MODEL, *GEMINI_FALLBACK_MODELS):
-        try:
-            data = _gemini_call(model, body)
+    data = None
+    for attempt, model in enumerate((GEMINI_MODEL, *GEMINI_FALLBACK_MODELS, GEMINI_MODEL)):
+        for request_body in (fast, body):  # without "thinking" first (faster); plain request if the model refuses that
+            try:
+                data = _gemini_call(model, request_body)
+                break
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode(errors="replace")[:200]
+                last = RuntimeError(f"Gemini {model}: HTTP {exc.code} {detail}")
+                if exc.code == 400 and request_body is fast:
+                    continue  # try again without thinkingConfig
+                if exc.code in (401, 403):
+                    raise last from None  # wrong key: no point trying other models
+                break  # 404 unknown model, 429 quota, 5xx busy: next model
+            except (TimeoutError, OSError) as exc:
+                last = RuntimeError(f"Gemini {model}: {type(exc).__name__}: {exc}")
+                break
+        if data is not None:
             break
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode(errors="replace")[:200]
-            last = RuntimeError(f"Gemini {model}: HTTP {exc.code} {detail}")
-            if exc.code != 404:
-                raise last from None
-    else:
+        time.sleep(min(2 * attempt, 4))
+    if data is None:
         raise last
     parts = data["candidates"][0]["content"]["parts"]
     text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
