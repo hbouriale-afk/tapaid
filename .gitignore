@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+.env
+test-results.xml
+evals/results/*.json
+evals/results/*.md
+!evals/results/.gitkeep
+firmware/**/secrets.h

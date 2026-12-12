@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TapAid · Monitoring</title>
+<style>
+  :root{--navy:#1F3F73;--red:#C62828;--green:#2E7D6B;--muted:#5B6472;--bg:#F4F6FA}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;margin:0;background:var(--bg);color:#1C1C1C}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+  header b{font-size:20px} header a{color:#fff}
+  main{max-width:980px;margin:28px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .tile{background:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 1px 3px #0002;border-top:6px solid var(--muted)}
+  .tile.ok{border-top-color:var(--green)} .tile.worry{border-top-color:var(--red)}
+  .kind{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .name{font-size:18px;font-weight:700;margin:4px 0 14px}
+  .value{font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .status{display:inline-block;margin-left:10px;font-size:14px;font-weight:600;vertical-align:middle;padding:3px 10px;border-radius:999px;color:#fff;background:var(--muted)}
+  .ok .status{background:var(--green)} .worry .status{background:var(--red)}
+  .meta{color:var(--muted);font-size:14px;margin-top:10px}
+  p.line{margin:14px 0 0;font-size:15px} p.line b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  footer{max-width:980px;margin:0 auto 30px;padding:0 16px;color:var(--muted);font-size:13px}
+</style></head>
+<body>
+<header><b>TapAid · Monitoring board</b><span><a href="/">Dashboard</a> <a href="/eval" style="margin-left:14px">Eval</a></span></header>
+<main id="board">Loading…</main>
+<footer id="foot"></footer>
+<script>
+const STATUS = {ok:"OK", worry:"Worrying", no_data:"No data yet"};
+function tile(kind, k, value, extra) {
+  return `<section class="tile ${k.status}">
+    <div class="kind">${kind}</div><div class="name">${k.name}</div>
+    <div><span class="value">${value}</span><span class="status">${STATUS[k.status]}</span></div>
+    <div class="meta">${extra} · ${k.window}</div>
+    <p class="line"><b>What it measures</b>${k.measures}</p>
+    <p class="line"><b>Worry if</b>${k.worry}</p></section>`;
+}
+async function load() {
+  const d = await (await fetch("/api/kpis")).json();
+  const t = d.technical, a = d.agent;
+  document.getElementById("board").innerHTML =
+    tile("Technical KPI", t, t.value_ms == null ? "–" : `${Math.round(t.value_ms)} ms`, `${t.samples} alerts`) +
+    tile("Agent KPI", a, a.value == null ? "–" : `${Math.round(a.value * 100)}%`, `${a.decided} decided, ${a.pending} waiting`);
+  document.getElementById("foot").textContent =
+    `Updated ${new Date(d.generated_at * 1000).toLocaleString()} · build ${d.version} · refreshes every 30 s · raw data: /api/kpis`;
+}
+load(); setInterval(load, 30000);
+</script></body></html>

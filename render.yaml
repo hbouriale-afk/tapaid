@@ -1,0 +1,24 @@
+# Render Blueprint. Render redeploys automatically on every push to main (no separate CI pipeline in this version).
+services:
+  - type: web
+    name: tapaid
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEVICE_KEYS        # tapaid-001:<key the bracelet sends>
+        sync: false
+      - key: DEMO_USER
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY  # optional: without it the rules decide
+        sync: false
