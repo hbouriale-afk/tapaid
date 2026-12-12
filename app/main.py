@@ -7,7 +7,7 @@ Configuration comes only from environment variables (pipeline / host secrets), n
   DEMO_USER       caregiver login name
   DEMO_PASSWORD   caregiver login password
   SECRET_KEY      signs the login cookie
-  ANTHROPIC_API_KEY  optional; without it the rules in triage.py decide
+  GEMINI_API_KEY     optional; the agent uses Gemini (or ANTHROPIC_API_KEY for Claude); without one the rules decide
   TAPAID_DB       SQLite file (default tapaid.db)
 """
 from __future__ import annotations
@@ -307,7 +307,7 @@ def _run_eval_job() -> None:
 
 @app.get("/api/eval")
 def get_eval():
-    return {"running": _eval_state["running"], "model_available": bool(os.environ.get("ANTHROPIC_API_KEY")),
+    return {"running": _eval_state["running"], "model_available": agent.provider() is not None,
             "result": latest_eval()}
 
 
@@ -315,8 +315,8 @@ def get_eval():
 def run_eval_now(background: BackgroundTasks, session: str | None = Cookie(default=None),
                  authorization: str | None = Header(default=None)):
     require_user(session, authorization)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise HTTPException(status_code=503, detail="ANTHROPIC_API_KEY is not set on the server")
+    if agent.provider() is None:
+        raise HTTPException(status_code=503, detail="no GEMINI_API_KEY or ANTHROPIC_API_KEY on the server")
     if _eval_state["running"]:
         return {"started": False, "running": True}
     _eval_state["running"] = True

@@ -20,5 +20,5 @@ services:
         sync: false
       - key: DEMO_PASSWORD
         sync: false
-      - key: ANTHROPIC_API_KEY  # optional: without it the rules decide
+      - key: GEMINI_API_KEY     # optional: without it the rules decide
         sync: false

@@ -11,6 +11,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "test-password")
     monkeypatch.setenv("SECRET_KEY", "test-secret")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from app.main import app
     return TestClient(app)
 

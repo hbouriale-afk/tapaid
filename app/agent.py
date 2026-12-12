@@ -12,7 +12,24 @@ import time
 
 from . import triage
 
-MODEL = "claude-opus-5-5"
+CLAUDE_MODEL = "claude-opus-5-5"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+
+
+def provider() -> str | None:
+    """Which model decides: Gemini if GEMINI_API_KEY is set, else Claude if ANTHROPIC_API_KEY is set, else none (rules)."""
+    if os.environ.get("GEMINI_API_KEY"):
+        return "gemini"
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "claude"
+    return None
+
+
+def model_name() -> str | None:
+    return {"gemini": GEMINI_MODEL, "claude": CLAUDE_MODEL}.get(provider())
+
+
+MODEL = CLAUDE_MODEL  # kept for compatibility; use model_name() for the model actually in use
 PROMPT_VERSION = "triage-v3"
 
 SYSTEM_PROMPT = """You are the TapAid Incident Agent. TapAid is an emergency bracelet for people aged 65+
@@ -80,15 +97,46 @@ def ask_claude(context: str) -> dict:
     return json.loads(text)
 
 
+def ask_gemini(context: str) -> dict:
+    """One Gemini generateContent call with a JSON response schema. Raises on any API or format problem."""
+    import urllib.request
+
+    schema = {k: v for k, v in DECISION_SCHEMA.items() if k != "additionalProperties"}
+    body = {
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [{"text": context}]}],
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema, "temperature": 1.0},
+    }
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+        data=json.dumps(body).encode(), method="POST",
+        headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+    )
+    with urllib.request.urlopen(req, timeout=25) as r:
+        data = json.load(r)
+    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    return json.loads(text)
+
+
+def ask_model(context: str) -> dict:
+    """Ask whichever model is configured (Gemini or Claude)."""
+    p = provider()
+    if p == "gemini":
+        return ask_gemini(context)
+    if p == "claude":
+        return ask_claude(context)
+    raise RuntimeError("no model key configured")
+
+
 def decide(event: dict, recent: list[dict], wearer: dict, use_model: bool | None = None) -> dict:
     """Return the triage decision for one incident, plus how long it took and what made it."""
     t0 = time.time()
     if use_model is None:
-        use_model = bool(os.environ.get("ANTHROPIC_API_KEY"))
+        use_model = provider() is not None
     decision, error = None, None
     if use_model:
         try:
-            decision = triage.normalize_decision({**ask_claude(build_context(event, recent, wearer)), "source": "agent"})
+            decision = triage.normalize_decision({**ask_model(build_context(event, recent, wearer)), "source": "agent"})
         except Exception as exc:  # model down, timeout, refusal, bad JSON: the rules take over (design §5)
             error = f"{type(exc).__name__}: {exc}"[:300]
     if decision is None:
@@ -97,6 +145,6 @@ def decide(event: dict, recent: list[dict], wearer: dict, use_model: bool | None
         decision["summary_sms"] = ""  # failed Draft Checker: the caregiver uses the template reply
     if not decision["summary_sms"]:
         decision["summary_sms"] = f"TapAid: {triage.format_alert_line(event)}. A caregiver is following up."
-    decision.update(model=MODEL if decision["source"] == "agent" else None, prompt_version=PROMPT_VERSION,
+    decision.update(model=model_name() if decision["source"] == "agent" else None, prompt_version=PROMPT_VERSION,
                     error=error, duration_ms=int((time.time() - t0) * 1000))
     return decision
