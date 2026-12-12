@@ -21,7 +21,7 @@ with a **MAX30102** heart-rate / SpO2 sensor, an **MPU6050** accelerometer and a
    label. The agent never sends anything and never calls emergency services. A human does.
 6. If the AI model is down or slow, deterministic rules (`app/triage.py`) decide instead, and the card says so.
 
-**Team:** Zainab Bouriale · Mohammed Amine Achack · Nada Fandi
+**Team:** Hiba Bouriale · Ines Babaida · Mohammed Amine Achack · Nada Fandi
 
 ## Repository structure
 
