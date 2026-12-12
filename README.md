@@ -45,7 +45,8 @@ firmware/
 scripts/           simulate_bracelet.py (send alerts like the bracelet)
 android/TapAid.apk The team's Android app build (install on a phone)
 docs/              Figma prototype guide, screenshots, Canvas submission notes
-render.yaml        Hosting definition (Render)
+deploy/huggingface/  Hosting on Hugging Face Spaces
+render.yaml        Alternative hosting definition (Render)
 ```
 
 ## Run it locally
@@ -114,13 +115,14 @@ The script exits with an error if any run calls the fall a "likely false alarm" 
 
 ## How tests and deploys run
 
-This version has no CI pipeline. Tests and the eval are run with the commands above. Deployment is automatic:
-Render watches the `main` branch of this repository and rebuilds and restarts the app on every push
-(`render.yaml`: build `pip install -r requirements.txt`, start `uvicorn app.main:app`, health check `/healthz`).
+This version has no CI pipeline. Tests and the eval are run with the commands above.
+The app is hosted on a free Hugging Face Space (https://huggingface.co/spaces/Hiba20004/TAPAID). Its `app.py`
+(`deploy/huggingface/app.py`) downloads the latest code from this repository's `main` branch every time the
+Space starts, so a push plus a Space restart deploys it.
 
-Secrets live in **Render → Environment**, never in the code: `DEVICE_KEYS`, `DEMO_USER`, `DEMO_PASSWORD`,
-`SECRET_KEY` and `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY` to use Claude instead). The bracelet's Wi-Fi and device key go in
-`firmware/.../secrets.h`, which is git-ignored (only `secrets.example.h` is committed).
+Secrets live in the Space's **Settings → Secrets**, never in the code: `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`)
+and `SECRET_KEY`; `DEMO_USER`, `DEMO_PASSWORD` and `DEVICE_KEYS` are Space variables. The bracelet's Wi-Fi and
+device key go in `firmware/.../secrets.h`, which is git-ignored (only `secrets.example.h` is committed).
 
 ## Our two KPIs, and where to see them
 
@@ -133,5 +135,5 @@ Board: **https://hiba20004-tapaid.hf.space/monitor** (public, read-only, no pers
 
 ## Hosting notes
 
-Render free plan: the app sleeps after 15 minutes without traffic, so the first visit can take ~50 s.
+Free Hugging Face Space: it can sleep when unused, so the first visit may take a minute.
 The demo uses SQLite, which is reset on each deploy; production would use PostgreSQL (see the system design).
