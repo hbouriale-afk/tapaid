@@ -1,4 +1,7 @@
-"""Started by the Space's app.py after it downloads this repo. Kept here so fixes only need a Space restart."""
+"""Started by the Space's app.py after it downloads this repo. Kept here so fixes only need a Space restart.
+
+On Hugging Face, Gradio owns the web port, so Gradio serves the page and TapAid's routes are added in front of it.
+"""
 import os
 import sys
 
@@ -7,16 +10,21 @@ os.environ.setdefault("TAPAID_DB", "/tmp/tapaid.db")
 sys.path.insert(0, SRC)
 os.chdir(SRC)
 
-import uvicorn  # noqa: E402
 from app.main import app as tapaid  # noqa: E402
 
-try:  # ZeroGPU hardware expects a Gradio app and one GPU function; TapAid does not need the GPU
+try:
     import gradio as gr
-    with gr.Blocks() as status:
-        gr.Markdown("TapAid is running: [caregiver app](/) · [monitoring board](/monitor) · [eval](/eval)")
-    tapaid = gr.mount_gradio_app(tapaid, status, path="/gradio")
-except Exception as exc:  # never let the status page stop the app
-    print("Gradio status page skipped:", exc)
+except ImportError:
+    gr = None
 
-print("TapAid starting on port 7860")
-uvicorn.run(tapaid, host="0.0.0.0", port=7860)
+if gr is None:
+    import uvicorn
+    uvicorn.run(tapaid, host="0.0.0.0", port=int(os.environ.get("PORT", 7860)))
+else:
+    with gr.Blocks(title="TapAid") as demo:
+        gr.Markdown("TapAid is running: [caregiver app](/) · [monitoring board](/monitor) · [eval](/eval)")
+    demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
+    server_app = getattr(demo, "server_app", None) or demo.app
+    server_app.router.routes[0:0] = list(tapaid.router.routes)  # TapAid's pages win over Gradio's
+    print("TapAid running inside Gradio", flush=True)
+    demo.block_thread()
