@@ -2,15 +2,15 @@
 
 1. **Figma prototype** (anyone with the link can view): FIGMA_LINK
 2. **Public repository:** https://github.com/hbouriale-afk/tapaid
-3. **Hosted app:** https://YOUR-APP.onrender.com
+3. **Hosted app:** https://hiba20004-tapaid.hf.space
    (the caregiver screen; it also works on a phone browser. The iOS/Android app in `mobile/` runs in Expo Go, see README.)
    - **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk → open the downloaded file on an
      Android phone (allow "install unknown apps" when asked). It pairs with the bracelet over Bluetooth.
 4. **Pipeline:** not included in this submission. Unit tests (34 server + 7 mobile) run with `python -m pytest -v`
    and `cd mobile && npm test`; the README explains how. Render redeploys automatically on every push to `main`.
-5. **Eval result (E1, 5 runs):** https://YOUR-APP.onrender.com/eval → **X / 5 passed**, with all 5 runs in a table.
+5. **Eval result (E1, 5 runs):** https://hiba20004-tapaid.hf.space/eval → **X / 5 passed**, with all 5 runs in a table.
    Screenshot: docs/eval-e1.png
-6. **Monitoring board:** https://YOUR-APP.onrender.com/monitor (public, no login; raw data at /api/kpis)
+6. **Monitoring board:** https://hiba20004-tapaid.hf.space/monitor (public, no login; raw data at /api/kpis)
    - Technical KPI: alert ingest time (p95, last 24 h). Worry if above 1000 ms (on 2G the bracelet could time out).
    - Agent KPI: caregiver approval of the agent's triage (last 7 days). Worry if below 70%.
 7. **Notes for testing**

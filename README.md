@@ -2,7 +2,7 @@
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/hbouriale-afk/tapaid)
 
-**Hosted app:** https://YOUR-APP.onrender.com · **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk · **Monitoring board:** https://YOUR-APP.onrender.com/monitor · **Eval E1 result:** https://YOUR-APP.onrender.com/eval · **Figma:** FIGMA_LINK
+**Hosted app:** https://hiba20004-tapaid.hf.space · **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk · **Monitoring board:** https://hiba20004-tapaid.hf.space/monitor · **Eval E1 result:** https://hiba20004-tapaid.hf.space/eval · **Figma:** FIGMA_LINK
 
 ## What the project does
 
@@ -124,7 +124,7 @@ Secrets live in **Render → Environment**, never in the code: `DEVICE_KEYS`, `D
 
 ## Our two KPIs, and where to see them
 
-Board: **https://YOUR-APP.onrender.com/monitor** (public, read-only, no personal data; raw numbers at `/api/kpis`).
+Board: **https://hiba20004-tapaid.hf.space/monitor** (public, read-only, no personal data; raw numbers at `/api/kpis`).
 
 | KPI | What it measures | What would worry us |
 |---|---|---|
