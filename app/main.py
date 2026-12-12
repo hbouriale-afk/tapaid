@@ -333,7 +333,10 @@ def eval_page():
 def healthz():
     with db() as con:
         con.execute("SELECT 1")
-    return {"ok": True, "version": APP_VERSION}
+    with db() as con:
+        row = con.execute("SELECT error, created_at FROM incidents WHERE error IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    return {"ok": True, "version": APP_VERSION, "agent_model": agent.model_name() or "none (rules only)",
+            "last_agent_error": row[0] if row else None}
 
 
 @app.get("/")

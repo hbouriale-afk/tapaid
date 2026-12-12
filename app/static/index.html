@@ -68,7 +68,7 @@ function card(i, pending) {
   return `<div class="card ${label}">
     <div class="row"><span class="title">${esc(i.title)}</span><span class="chip ${label}">${LABELS[label]}</span></div>
     <div class="muted">${esc(i.device_id)} · ${when} · ${esc(i.line)} ${i.activity ? "· " + esc(i.activity) : ""} ${i.map ? `· <a target="_blank" rel="noopener" href="${i.map}">map</a>` : ""}</div>
-    <div class="reason"><b>${i.source === "agent" ? "Agent" : "Rules (agent unavailable)"}:</b> ${esc(i.reason)}</div>
+    <div class="reason"><b>${i.source === "agent" ? "Agent" : "Rules (agent unavailable)"}:</b> ${esc(i.reason)}</div>${i.source !== "agent" && i.error ? `<div class="muted">Agent error: ${esc(i.error)}</div>` : ""}
     <div class="muted"><b>Suggested next step:</b> ${ESC[i.escalation] || esc(i.escalation)}</div>
     ${i.escalation === "emergency_handoff" && pending ? `<div class="handoff">Phone emergency services now: 150 (police) · 15 (ambulance). The agent cannot call them.</div>` : ""}
     <div class="sms" style="margin-top:8px"><span class="muted small">Draft follow-up SMS for the family (needs your approval):</span><br>${esc(i.summary_sms)}</div>

@@ -14,6 +14,7 @@ from . import triage
 
 CLAUDE_MODEL = "claude-opus-5-5"
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+GEMINI_FALLBACK_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash")
 
 
 def provider() -> str | None:
@@ -97,24 +98,43 @@ def ask_claude(context: str) -> dict:
     return json.loads(text)
 
 
-def ask_gemini(context: str) -> dict:
-    """One Gemini generateContent call with a JSON response schema. Raises on any API or format problem."""
+def _gemini_call(model: str, body: dict) -> dict:
     import urllib.request
+
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        data=json.dumps(body).encode(), method="POST",
+        headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()},
+    )
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return json.load(r)
+
+
+def ask_gemini(context: str) -> dict:
+    """One Gemini generateContent call with a JSON response schema. Raises on any API or format problem.
+    If the model name is unknown (404), it tries the fallback model names."""
+    import urllib.error
 
     schema = {k: v for k, v in DECISION_SCHEMA.items() if k != "additionalProperties"}
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": context}]}],
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema, "temperature": 1.0},
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema},
     }
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        data=json.dumps(body).encode(), method="POST",
-        headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-    )
-    with urllib.request.urlopen(req, timeout=25) as r:
-        data = json.load(r)
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    last = None
+    for model in (GEMINI_MODEL, *GEMINI_FALLBACK_MODELS):
+        try:
+            data = _gemini_call(model, body)
+            break
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")[:200]
+            last = RuntimeError(f"Gemini {model}: HTTP {exc.code} {detail}")
+            if exc.code != 404:
+                raise last from None
+    else:
+        raise last
+    parts = data["candidates"][0]["content"]["parts"]
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     return json.loads(text)
 
 
