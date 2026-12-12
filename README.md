@@ -1,7 +1,7 @@
 # TapAid · emergency bracelet + caregiver mobile app
 
 
-**Hosted app:** https://hiba20004-tapaid.hf.space · **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk · **Monitoring board:** https://hiba20004-tapaid.hf.space/monitor · **Eval E1 result:** https://hiba20004-tapaid.hf.space/eval · **Figma:** FIGMA_LINK
+**Hosted app:** https://hiba20004-tapaid.hf.space · **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk · **Monitoring board:** https://hiba20004-tapaid.hf.space/monitor · **Eval E1 result:** https://hiba20004-tapaid.hf.space/eval · **Figma:** https://www.figma.com/design/eDnmV8jqOGJvjy571vhIGx/TapAid-%E2%80%94-Hi-Fi-Prototype?node-id=0-1&t=P0DZ0jUiu0SDrL2U-1
 
 ## What the project does
 
