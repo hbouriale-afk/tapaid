@@ -1,6 +1,5 @@
 # TapAid · emergency bracelet + caregiver mobile app
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/hbouriale-afk/tapaid)
 
 **Hosted app:** https://hiba20004-tapaid.hf.space · **Android app (APK):** https://github.com/hbouriale-afk/tapaid/raw/main/android/TapAid.apk · **Monitoring board:** https://hiba20004-tapaid.hf.space/monitor · **Eval E1 result:** https://hiba20004-tapaid.hf.space/eval · **Figma:** FIGMA_LINK
 
@@ -12,7 +11,7 @@ with a **MAX30102** heart-rate / SpO2 sensor, an **MPU6050** accelerometer and a
 1. The bracelet detects a fall (free fall → impact → lying still), an SOS press, an abnormal heart rate or low SpO2.
 2. It vibrates and gives the wearer **30 s to cancel**. If nobody cancels, it **texts and calls the family by
    itself over 2G**. This life-saving path never depends on the cloud.
-3. Then it reports the alert to **TapAid Core**, our server (FastAPI on Render), over Wi-Fi/HTTPS.
+3. Then it reports the alert to **TapAid Core**, our server (FastAPI, hosted on Hugging Face Spaces), over Wi-Fi/HTTPS.
 4. The **Incident Agent** (Google Gemini, `gemini-flash-latest`; Claude also supported) reads the alert, the last 15 minutes from the same bracelet
    and the wearer's profile. It decides the **triage label** (urgent / needs check / likely false alarm), the
    **escalation** (phone emergency services, call the wearer, update the family, log only) and drafts a
